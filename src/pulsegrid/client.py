@@ -6,6 +6,8 @@ import httpx
 
 from .errors import UploadRejected
 
+DNS_ATTEMPTS = 2
+
 
 class Client:
     """Minimal client for the PulseGrid v3 metering API."""
@@ -28,15 +30,22 @@ class Client:
     def _headers(self) -> Mapping[str, str]:
         return {"Authorization": f"Bearer {self._api_key}", "X-Tenant": self.tenant}
 
+    def _post(self, path: str, payload: dict) -> httpx.Response:
+        last_error = None
+        for _ in range(DNS_ATTEMPTS):
+            try:
+                return self._http.post(
+                    f"{self.base_url}{path}", json=payload, headers=self._headers()
+                )
+            except httpx.ConnectError as error:
+                last_error = error
+        raise last_error
+
     def sync_upload(self, readings: Iterable[dict]) -> int:
         """Upload readings one at a time and return the accepted count."""
         accepted = 0
         for reading in readings:
-            response = self._http.post(
-                f"{self.base_url}/v3/readings",
-                json=reading,
-                headers=self._headers(),
-            )
+            response = self._post("/v3/readings", reading)
             if response.status_code >= 400:
                 raise UploadRejected(response.text)
             accepted += 1

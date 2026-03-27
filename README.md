@@ -26,3 +26,12 @@ client.close()
 - `src/pulsegrid/aggregate.py` — windowed aggregation helpers
 - `src/pulsegrid/export.py` — exporters for downstream systems
 - `tests/` — unit tests
+
+## Sandbox tenant
+
+The `sandbox` tenant accepts synthetic readings and never bills them. Point the
+client at the staging host when you want to exercise a full upload cycle:
+
+```python
+client = Client(tenant="sandbox", api_key="sandbox-key", base_url="https://staging.api.pulsegrid.io")
+```

@@ -7,6 +7,7 @@ import httpx
 from .errors import UploadRejected
 
 DNS_ATTEMPTS = 2
+RETRYABLE_STATUS = frozenset({503})
 
 
 class Client:
@@ -19,7 +20,7 @@ class Client:
         base_url: str = "https://api.pulsegrid.io",
         pool_size: int = 20,
     ) -> None:
-        self.tenant = tenant
+        self.tenant = tenant.strip("/")
         self._api_key = api_key
         self.base_url = base_url.rstrip("/")
         self._http = httpx.Client(
@@ -34,12 +35,19 @@ class Client:
         last_error = None
         for _ in range(DNS_ATTEMPTS):
             try:
-                return self._http.post(
+                response = self._http.post(
                     f"{self.base_url}{path}", json=payload, headers=self._headers()
                 )
             except httpx.ConnectError as error:
                 last_error = error
-        raise last_error
+                continue
+            if response.status_code in RETRYABLE_STATUS:
+                last_error = None
+                continue
+            return response
+        if last_error is not None:
+            raise last_error
+        raise UploadRejected("ingestion API kept returning 503")
 
     def sync_upload(self, readings: Iterable[dict]) -> int:
         """Upload readings one at a time and return the accepted count."""

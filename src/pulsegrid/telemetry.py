@@ -2,11 +2,13 @@
 
 from typing import Iterable, Iterator, List
 
+DEFAULT_SPAN_SIZE = 500
+
 
 class SpanBatch:
     """Group readings into upload-sized spans."""
 
-    def __init__(self, size: int = 250) -> None:
+    def __init__(self, size: int = DEFAULT_SPAN_SIZE) -> None:
         if size <= 0:
             raise ValueError("span size must be positive")
         self.size = size
@@ -20,3 +22,7 @@ class SpanBatch:
                 chunk = []
         if chunk:
             yield chunk
+
+    def count_spans(self, readings: Iterable[dict]) -> int:
+        """Return how many upload calls ``split`` would issue."""
+        return sum(1 for _ in self.split(readings))

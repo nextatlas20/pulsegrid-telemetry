@@ -19,7 +19,7 @@ class Client:
         base_url: str = "https://api.pulsegrid.io",
         pool_size: int = 20,
     ) -> None:
-        self.tenant = tenant
+        self.tenant = tenant.strip("/")
         self._api_key = api_key
         self.base_url = base_url.rstrip("/")
         self._http = httpx.Client(

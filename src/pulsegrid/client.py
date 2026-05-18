@@ -26,6 +26,7 @@ class Client:
         self._http = httpx.Client(
             timeout=20.0,
             limits=httpx.Limits(max_connections=pool_size, max_keepalive_connections=pool_size),
+            trust_env=True,
         )
 
     def _headers(self) -> Mapping[str, str]:

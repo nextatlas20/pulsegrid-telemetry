@@ -35,3 +35,9 @@ client at the staging host when you want to exercise a full upload cycle:
 ```python
 client = Client(tenant="sandbox", api_key="sandbox-key", base_url="https://staging.api.pulsegrid.io")
 ```
+
+## Sampling flags
+
+`SpanBatch` accepts a `sample` argument. `sample=1` keeps every reading,
+`sample=10` keeps one reading in ten and re-scales the reported energy so the
+rollup stays comparable. The staging tenant ignores sampling above 100.

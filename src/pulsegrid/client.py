@@ -51,7 +51,11 @@ class Client:
         raise UploadRejected("ingestion API kept returning 503")
 
     def sync_upload(self, readings: Iterable[dict]) -> int:
-        """Upload readings one at a time and return the accepted count."""
+        """Upload readings one at a time and return the accepted count.
+
+        .. deprecated:: 3.2
+            ``sync_upload`` will be removed in 4.0; use ``upload_spans`` instead.
+        """
         accepted = 0
         for reading in readings:
             response = self._post("/v3/readings", reading)

@@ -19,6 +19,7 @@ class Client:
         api_key: str,
         base_url: str = "https://api.pulsegrid.io",
         pool_size: int = 20,
+        verify: object = True,
     ) -> None:
         self.tenant = tenant.strip("/")
         self._api_key = api_key
@@ -27,6 +28,7 @@ class Client:
             timeout=20.0,
             limits=httpx.Limits(max_connections=pool_size, max_keepalive_connections=pool_size),
             trust_env=True,
+            verify=verify,
         )
 
     def _headers(self) -> Mapping[str, str]:

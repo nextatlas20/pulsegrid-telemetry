@@ -11,6 +11,8 @@ class SpanBatch:
     def __init__(self, size: int = DEFAULT_SPAN_SIZE) -> None:
         if size <= 0:
             raise ValueError("span size must be positive")
+        if size > 5000:
+            raise ValueError("span size above 5000 is rejected by the ingestion API")
         self.size = size
 
     def split(self, readings: Iterable[dict]) -> Iterator[List[dict]]:
